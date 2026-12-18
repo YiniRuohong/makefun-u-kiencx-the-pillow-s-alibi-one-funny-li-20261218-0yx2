@@ -1,7 +1,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
+import assert from "node:assert/strict";
+import { pathToFileURL } from "node:url";
 import { SENTENCE } from "./sentence.ts";
-import { formatLength, tag } from "./log.ts";
 
 export function validate(line: string): string {
   if (line.length < 1) {
@@ -10,7 +11,6 @@ export function validate(line: string): string {
   if (line.length > 199) {
     throw new Error(`sentence is ${line.length} characters, over the 199 limit`);
   }
-  // No trailing whitespace: the line must end on a visible character.
   if (line !== line.trimEnd()) {
     throw new Error("sentence has trailing whitespace");
   }
@@ -27,4 +27,6 @@ async function main(): Promise<void> {
   console.log(line.length);
 }
 
-await main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await main();
+}

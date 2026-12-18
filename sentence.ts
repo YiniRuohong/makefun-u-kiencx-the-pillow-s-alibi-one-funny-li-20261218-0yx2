@@ -1,3 +1,3 @@
-// The pillow's one line. Kept as the single source of truth for the entry.
+// The pillow's line. One source of truth for the entry artifact.
 export const SENTENCE =
-  "Darling, I made you late on purpose. You needed the sleep, I needed the company, and that meeting needed neither of us. You're welcome.";
+  "You were dreaming you were early, sweetheart. I wasn't about to wake you and spoil the only meeting you've ever been on time for.";
