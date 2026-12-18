@@ -1,25 +1,24 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import assert from "node:assert/strict";
-import { pathToFileURL } from "node:url";
 import { SENTENCE } from "./sentence.ts";
 
-export function validate(line: string): string {
-  if (line.length < 1) {
-    throw new Error("sentence is empty");
-  }
-  if (line.length > 199) {
-    throw new Error(`sentence is ${line.length} characters, over the 199 limit`);
-  }
-  if (line !== line.trimEnd()) {
-    throw new Error("sentence has trailing whitespace");
-  }
+const MIN_LENGTH = 1;
+const MAX_LENGTH = 199;
+
+export function checkSentence(line: string): string {
+  assert.ok(
+    line.length >= MIN_LENGTH &&
+      line.length <= MAX_LENGTH &&
+      line === line.trimEnd(),
+    `sentence must be ${MIN_LENGTH}-${MAX_LENGTH} characters with no trailing whitespace, got ${JSON.stringify(line)}`,
+  );
   return line;
 }
 
 async function main(): Promise<void> {
   const output = process.env.MAKEFUN_OUTPUT ?? "/output/entry.txt";
-  const line = validate(SENTENCE);
+  const line = checkSentence(SENTENCE);
 
   await mkdir(dirname(output), { recursive: true });
   await writeFile(output, `${line}\n`, "utf8");
@@ -27,6 +26,9 @@ async function main(): Promise<void> {
   console.log(line.length);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  await main();
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main().catch((error: unknown) => {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  });
 }
